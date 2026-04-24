@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYVIEW23 VENDEDORES</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#000;--s1:#0e0e0e;--s2:#1a1a1a;--brd:#252525;--pri:#00E5FF;--gold:#FFD700;--txt:#fff;--mut:#666;--err:#ff4455;--ok:#00ff88}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+/* LOGIN */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#001515 0%,#000 70%)}
+.lbox{background:var(--s1);border:1px solid var(--pri);border-radius:14px;padding:40px 36px;width:100%;max-width:400px;box-shadow:0 0 60px rgba(0,229,255,.12)}
+.logo{text-align:center;margin-bottom:32px}
+.logo h1{font-size:2.2rem;font-weight:900;color:var(--pri);letter-spacing:4px}
+.logo p{color:var(--gold);font-size:.78rem;letter-spacing:3px;margin-top:6px;text-transform:uppercase}
+/* FORMS */
+.fg{margin-bottom:18px}
+.fg label{display:block;color:var(--mut);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--s2);border:1px solid var(--brd);color:var(--txt);padding:11px 15px;border-radius:8px;font-size:.95rem;outline:none;transition:border-color .2s;font-family:inherit}
+.fg input:focus,.fg select,.fg select:focus,.fg textarea:focus{border-color:var(--pri)}
+.fg textarea{resize:vertical}
+.fg select option{background:#111}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 22px;border-radius:8px;border:none;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .18s;text-transform:uppercase;letter-spacing:.8px;font-family:inherit}
+.btn-pri{background:var(--pri);color:#000;width:100%}
+.btn-pri:hover{background:#00c8e0;transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover{background:#e6c000}
+.btn-out{background:transparent;border:1px solid var(--pri);color:var(--pri)}
+.btn-out:hover{background:var(--pri);color:#000}
+.btn-del{background:var(--err);color:#fff;padding:5px 13px;font-size:.72rem}
+.btn-del:hover{background:#cc0033}
+.btn-sm{padding:7px 15px;font-size:.75rem}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.errmsg{color:var(--err);font-size:.82rem;margin-top:10px;text-align:center;min-height:20px}
+/* LAYOUT */
+#app{min-height:100vh}
+.hdr{background:var(--s1);border-bottom:1px solid var(--brd);padding:11px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.hdr-logo{font-size:1.15rem;font-weight:900;color:var(--pri);letter-spacing:3px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.ename{background:transparent;border:none;border-bottom:1px solid transparent;color:var(--gold);font-weight:700;font-size:.95rem;font-family:inherit;cursor:text;padding:2px 4px;transition:border-color .2s;width:130px}
+.ename:focus{outline:none;border-bottom-color:var(--gold)}
+.badge{background:var(--gold);color:#000;padding:2px 8px;border-radius:4px;font-size:.68rem;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+/* TABS */
+.tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--brd);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tbtn{padding:13px 18px;background:none;border:none;color:var(--mut);font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .18s;text-transform:uppercase;letter-spacing:.8px;font-family:inherit}
+.tbtn:hover{color:var(--txt)}
+.tbtn.act{color:var(--pri);border-bottom-color:var(--pri)}
+.tcon{display:none;padding:22px;max-width:1200px;margin:0 auto}
+.tcon.act{display:block}
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--brd);border-radius:12px;padding:22px;margin-bottom:18px}
+.ctitle{font-size:.82rem;font-weight:800;color:var(--pri);text-transform:uppercase;letter-spacing:1px;margin-bottom:18px}
+/* STATS */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.scard{background:var(--s2);border:1px solid var(--brd);border-radius:10px;padding:18px;text-align:center}
+.sval{font-size:1.7rem;font-weight:900;color:var(--pri)}
+.slbl{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin-top:4px}
+/* TABLE */
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{background:var(--s2);padding:11px 14px;text-align:left;color:var(--pri);font-size:.7rem;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--brd)}
+td{padding:11px 14px;border-bottom:1px solid var(--brd)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(0,229,255,.025)}
+td input[type="text"],td input[type="number"],td input[type="date"]{background:transparent;border:none;border-bottom:1px solid transparent;color:var(--txt);font-size:.88rem;font-family:inherit;width:100%;padding:1px 2px}
+td input:focus{outline:none;border-bottom-color:var(--pri)}
+/* VERSE */
+.vcard{background:linear-gradient(135deg,#001a1a,#000d1a);border:1px solid var(--pri);border-radius:12px;padding:28px;text-align:center;margin-bottom:18px}
+.vtag{color:var(--gold);font-size:.7rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.vtext{font-size:1.05rem;font-style:italic;line-height:1.75;color:var(--txt)}
+.vref{margin-top:12px;color:var(--gold);font-size:.82rem;font-weight:700}
+/* SNAKE */
+.snake-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+.snake-msg{color:var(--gold);font-size:.88rem;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+#snakeCanvas{border:2px solid var(--pri);border-radius:8px;background:#001a1a;max-width:100%}
+#snakeScore{color:var(--pri);font-weight:800;font-size:1rem}
+.dir-pad{display:grid;grid-template-columns:repeat(3,40px);gap:4px}
+.dir-pad button{width:40px;height:40px;background:var(--s2);border:1px solid var(--brd);color:var(--txt);border-radius:6px;cursor:pointer;font-size:1rem;font-family:inherit}
+.dir-pad button:active{background:var(--pri);color:#000}
+/* AI CHAT */
+.aichat{display:flex;flex-direction:column;height:460px}
+.chatmsgs{flex:1;overflow-y:auto;padding:14px;background:var(--s2);border-radius:8px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.cmsg{display:flex}
+.cmsg.user{justify-content:flex-end}
+.mbubble{max-width:75%;padding:11px 15px;border-radius:12px;font-size:.88rem;line-height:1.55;word-break:break-word}
+.cmsg.user .mbubble{background:var(--pri);color:#000;border-radius:12px 12px 2px 12px}
+.cmsg.ai .mbubble{background:var(--s1);border:1px solid var(--brd);border-radius:12px 12px 12px 2px}
+.chat-row{display:flex;gap:10px}
+.chat-row .fg{flex:1;margin:0}
+/* CHARTS */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.ccard{background:var(--s1);border:1px solid var(--brd);border-radius:12px;padding:18px}
+.ccardtitle{color:var(--pri);font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+@media(max-width:700px){.cgrid{grid-template-columns:1fr}}
+/* FILTER */
+.frow{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.frow select,.frow input[type="month"]{background:var(--s2);border:1px solid var(--brd);color:var(--txt);padding:7px 11px;border-radius:7px;font-size:.82rem;font-family:inherit;outline:none}
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--s1);border:1px solid var(--pri);color:var(--txt);padding:13px 18px;border-radius:8px;font-size:.88rem;z-index:9999;animation:slideIn .28s ease;max-width:300px;pointer-events:none}
+.toast.err{border-color:var(--err);color:var(--err)}
+.toast.ok{border-color:var(--ok);color:var(--ok)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+/* MISC */
+.empty{text-align:center;padding:36px;color:var(--mut)}
+.empty .ico{font-size:2.2rem;margin-bottom:10px}
+.amt{color:var(--ok);font-weight:700}
+.amt-lg{font-size:1.5rem}
+.note{color:var(--mut);font-size:.78rem;margin-top:8px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--brd);border-top-color:var(--pri);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:3px}
+.ingrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.ingrid .fg{margin:0}
+.ingrid .fg.full{grid-column:1/-1}
+@media(max-width:580px){.hdr{padding:9px 14px}.tcon{padding:14px}.lbox{padding:26px 18px;margin:14px}.card{padding:15px}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="lbox">
+    <div class="logo"><h1>FLYVIEW23</h1><p>Sistema de Vendedores</p></div>
+    <div class="fg"><label>Usuario</label><input type="text" id="lu" placeholder="Ingresa tu usuario" autocomplete="username"></div>
+    <div class="fg"><label>Contraseña</label><input type="password" id="lp" placeholder="Ingresa tu contraseña" autocomplete="current-password"></div>
+    <button class="btn btn-pri" onclick="doLogin()">INGRESAR</button>
+    <p class="errmsg" id="lerr"></p>
+  </div>
+</div>
+
+<div id="app" style="display:none"></div>
+
+<script>
+// ─── CONSTANTS ───────────────────────────────────────────────
+const USERS={
+  luis:  {pw:'Fly@Luis2024',  role:'seller', def:'Luis'},
+  adrian:{pw:'Adri@Ventas7',  role:'seller', def:'Adrian'},
+  leo:   {pw:'Leo#Admin2023', role:'admin',  def:'Leo'}
+};
+
+const VERSES=[
+  {t:'Todo lo puedo en Cristo que me fortalece.',r:'Filipenses 4:13'},
+  {t:'Fíate de Jehová de todo tu corazón, y no te apoyes en tu propia prudencia.',r:'Proverbios 3:5'},
+  {t:'Porque yo sé los pensamientos que tengo acerca de vosotros, pensamientos de paz y no de mal.',r:'Jeremías 29:11'},
+  {t:'El que trabaja con mano diligente será prosperado.',r:'Proverbios 12:24'},
+  {t:'Encomienda a Jehová tu camino, y confía en él; y él hará.',r:'Salmos 37:5'},
+  {t:'Mas buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.',r:'Mateo 6:33'},
+  {t:'No os canséis, pues, de hacer bien; porque a su tiempo segaréis, si no desmayáis.',r:'Gálatas 6:9'},
+  {t:'Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes.',r:'Josué 1:9'},
+  {t:'Todo lo que hagáis, hacedlo de corazón, como para el Señor y no para los hombres.',r:'Colosenses 3:23'},
+  {t:'Si Dios es por nosotros, ¿quién contra nosotros?',r:'Romanos 8:31'},
+  {t:'En todo esto somos más que vencedores por medio de aquel que nos amó.',r:'Romanos 8:37'},
+  {t:'La paz de Dios, que sobrepasa todo entendimiento, guardará vuestros corazones.',r:'Filipenses 4:7'},
+  {t:'Todo lo que tu mano halle para hacer, hazlo con tu mayor esfuerzo.',r:'Eclesiastés 9:10'},
+  {t:'Mas gracias sean dadas a Dios, que nos da la victoria por medio de nuestro Señor Jesucristo.',r:'1 Corintios 15:57'},
+  {t:'Todas las cosas son posibles para el que cree.',r:'Marcos 9:23'},
+  {t:'Pedid, y se os dará; buscad, y hallaréis; llamad, y se os abrirá.',r:'Mateo 7:7'},
+  {t:'El Señor es mi pastor; nada me faltará.',r:'Salmos 23:1'},
+  {t:'El hierro se afila con el hierro, y el hombre en el trato con el hombre.',r:'Proverbios 27:17'},
+  {t:'Porque donde está vuestro tesoro, allí estará también vuestro corazón.',r:'Mateo 6:21'},
+  {t:'Sé fuerte y valiente; el Señor tu Dios estará contigo dondequiera que vayas.',r:'Josué 1:9'},
+  {t:'La esperanza que se demora es tormento del corazón; pero árbol de vida es el deseo cumplido.',r:'Proverbios 13:12'},
+  {t:'Con Dios haremos proezas, y él hollará a nuestros enemigos.',r:'Salmos 60:12'},
+  {t:'El que es fiel en lo muy poco, también en lo más es fiel.',r:'Lucas 16:10'},
+  {t:'Nunca se aparte de tu boca este libro de la ley; medítalo día y noche.',r:'Josué 1:8'},
+  {t:'¡Cuán bueno y cuán delicioso es habitar los hermanos juntos en armonía!',r:'Salmos 133:1'},
+  {t:'El diligente en sus negocios estará delante de los reyes.',r:'Proverbios 22:29'},
+  {t:'Echa tu pan sobre las aguas; porque después de muchos días lo hallarás.',r:'Eclesiastés 11:1'},
+  {t:'Mejor es el fin del negocio que su principio; mejor es el sufrido de espíritu que el altivo.',r:'Eclesiastés 7:8'},
+  {t:'Jehová te pastoreará siempre, y en las sequías saciará tu alma.',r:'Isaías 58:11'},
+  {t:'Fortaleceos en el Señor, y en el poder de su fuerza.',r:'Efesios 6:10'}
+];
+
+const ZONES=['Norte','Sur','Este','Oeste','Centro','Online','Interior','Exterior','Otra'];
+
+// ─── UTILS ───────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+const genId=()=>Date.now().toString(36)+Math.random().toString(36).substr(2,6);
+const today=()=>new Date().toISOString().split('T')[0];
+const curMonth=()=>new Date().toISOString().substr(0,7);
+const fmtCur=n=>'$'+Number(n).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function toast(msg,type=''){
+  const el=document.createElement('div');
+  el.className='toast'+(type?' '+type:'');
+  el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+function getDailyVerse(){
+  const s=new Date(new Date().getFullYear(),0,0);
+  const d=Math.floor((new Date()-s)/864e5);
+  return VERSES[d%VERSES.length];
+}
+
+// ─── STORAGE ─────────────────────────────────────────────────
+const LS={
+  get:(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+const getSales=()=>LS.get('fv23_sales',[]);
+const saveSales=s=>LS.set('fv23_sales',s);
+const addSale=d=>{const a=getSales();a.push({...d,id:genId()});saveSales(a)};
+const delSale=id=>saveSales(getSales().filter(s=>s.id!==id));
+const getMySales=u=>getSales().filter(s=>s.seller===u);
+const getMonthSales=(u,m)=>getMySales(u).filter(s=>s.date.startsWith(m));
+
+const getEx=()=>LS.get('fv23_ex',[]);
+const saveEx=e=>LS.set('fv23_ex',e);
+const addEx=d=>{const a=getEx();a.push({...d,id:genId()});saveEx(a)};
+const delEx=id=>saveEx(getEx().filter(e=>e.id!==id));
+const updEx=(id,f,v)=>{const a=getEx();const i=a.findIndex(e=>e.id===id);if(i>-1){a[i][f]=v;saveEx(a)}};
+
+const getCash=()=>LS.get('fv23_cash',[]);
+const saveCash=c=>LS.set('fv23_cash',c);
+const addCash=d=>{const a=getCash();a.push({...d,id:genId()});saveCash(a)};
+const delCash=id=>saveCash(getCash().filter(c=>c.id!==id));
+
+const getSettings=()=>LS.get('fv23_cfg',{apiKey:''});
+const saveSettings=s=>LS.set('fv23_cfg',s);
+
+const getName=u=>LS.get('fv23_n_'+u,USERS[u].def);
+const saveName=(u,n)=>LS.set('fv23_n_'+u,n);
+
+// ─── AUTH ─────────────────────────────────────────────────────
+let CU=null;
+
+function doLogin(){
+  const u=$('lu').value.trim().toLowerCase();
+  const p=$('lp').value;
+  $('lerr').textContent='';
+  if(!u||!p){$('lerr').textContent='Completa todos los campos.';return}
+  if(!USERS[u]||USERS[u].pw!==p){$('lerr').textContent='Usuario o contraseña incorrectos.';$('lp').value='';return}
+  CU=u;LS.set('fv23_sess',u);
+  $('loginScreen').style.display='none';
+  $('app').style.display='block';
+  renderApp();
+}
+
+function doLogout(){
+  stopSnake();
+  Object.values(charts).forEach(c=>c&&c.destroy());
+  Object.keys(charts).forEach(k=>charts[k]=null);
+  CU=null;localStorage.removeItem('fv23_sess');
+  $('app').innerHTML='';$('app').style.display='none';
+  $('loginScreen').style.display='flex';
+  $('lu').value='';$('lp').value='';$('lerr').textContent='';
+}
+
+$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('lu').addEventListener('keydown',e=>{if(e.key==='Enter')$('lp').focus()});
+
+// restore session
+(()=>{const s=LS.get('fv23_sess');if(s&&USERS[s]){CU=s;$('loginScreen').style.display='none';$('app').style.display='block';renderApp()}})();
+
+// ─── APP ROUTER ───────────────────────────────────────────────
+function renderApp(){USERS[CU].role==='admin'?renderAdmin():renderSeller()}
+
+// ─── TABS ─────────────────────────────────────────────────────
+function switchTab(btn,id){
+  btn.parentElement.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  document.querySelectorAll('.tcon').forEach(c=>c.classList.remove('act'));
+  const t=$(id);if(t)t.classList.add('act');
+  if(id==='tab-hist'){refreshHist()}
+  if(id==='tab-verse'){initSnake()}
+  if(id==='tab-charts'){setTimeout(renderCharts,80)}
+  if(id==='tab-allsales'){$(id).innerHTML=buildAllSales();bindAllSalesFilters()}
+  if(id==='tab-cash'){$(id).innerHTML=buildCash();bindCashForm()}
+  if(id==='tab-ex'){$(id).innerHTML=buildEx();bindExForm()}
+  if(id==='tab-cfg'){$(id).innerHTML=buildCfg();bindCfgForm()}
+}
+
+// ─── SELLER DASHBOARD ─────────────────────────────────────────
+function renderSeller(){
+  const name=getName(CU);
+  $('app').innerHTML=`
+<div class="hdr">
+  <div class="hdr-logo">FLYVIEW23</div>
+  <div class="hdr-right">
+    <input class="ename" id="ename" value="${esc(name)}" title="Clic para editar tu nombre">
+    <button class="btn btn-out btn-sm" onclick="doLogout()">Salir</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tbtn act" onclick="switchTab(this,'tab-reg')">+ Registrar Venta</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-hist')">Mis Ventas</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-verse')">Versículo / Snake</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-ai')">Ayuda IA</button>
+</div>
+<div id="tab-reg" class="tcon act">${buildRegForm()}</div>
+<div id="tab-hist" class="tcon">${buildHist()}</div>
+<div id="tab-verse" class="tcon">${buildVerse()}</div>
+<div id="tab-ai" class="tcon">${buildAI()}</div>`;
+
+  $('ename').addEventListener('blur',()=>{
+    const v=$('ename').value.trim();
+    if(v&&v.length<=40){saveName(CU,v);toast('Nombre actualizado','ok')}
+    else $('ename').value=getName(CU);
+  });
+  $('ename').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+  bindRegForm();
+  initSnake();
+  initAI();
+}
+
+function buildRegForm(){
+  const m=curMonth();
+  const sales=getMonthSales(CU,m);
+  const total=sales.reduce((t,s)=>t+Number(s.amount),0);
+  const avg=sales.length?total/sales.length:0;
+  return`
+<div class="sgrid">
+  <div class="scard"><div class="sval">${sales.length}</div><div class="slbl">Ventas del mes</div></div>
+  <div class="scard"><div class="sval amt amt-lg">${fmtCur(total)}</div><div class="slbl">Total del mes</div></div>
+  <div class="scard"><div class="sval amt">${fmtCur(avg)}</div><div class="slbl">Promedio por venta</div></div>
+</div>
+<div class="card">
+  <div class="ctitle">Registrar Nueva Venta</div>
+  <div class="fg"><label>Fecha</label><input type="date" id="sDate" value="${today()}" max="${today()}"></div>
+  <div class="fg"><label>Monto Vendido ($)</label><input type="number" id="sAmt" placeholder="0.00" min="0.01" step="0.01"></div>
+  <div class="fg"><label>Nombre del Cliente</label><input type="text" id="sClient" placeholder="Nombre completo del cliente" maxlength="100"></div>
+  <div class="fg"><label>Zona de Venta</label><select id="sZone"><option value="">Seleccionar zona...</option>${ZONES.map(z=>`<option value="${z}">${z}</option>`).join('')}</select></div>
+  <button class="btn btn-pri" id="btnSave">GUARDAR VENTA</button>
+</div>`;
+}
+
+function bindRegForm(){
+  const btn=$('btnSave');if(!btn)return;
+  btn.onclick=()=>{
+    const date=$('sDate').value;
+    const amount=parseFloat($('sAmt').value);
+    const client=$('sClient').value.trim();
+    const zone=$('sZone').value;
+    if(!date){toast('Selecciona una fecha.','err');return}
+    if(!amount||amount<=0||isNaN(amount)){toast('Ingresa un monto válido mayor a 0.','err');return}
+    if(!client||client.length<2){toast('Ingresa el nombre del cliente.','err');return}
+    if(!zone){toast('Selecciona una zona de venta.','err');return}
+    addSale({seller:CU,date,amount,client,zone});
+    toast('¡Venta registrada exitosamente!','ok');
+    $('sAmt').value='';$('sClient').value='';$('sZone').value='';
+    // refresh stats
+    const m=curMonth();const sales=getMonthSales(CU,m);
+    const total=sales.reduce((t,s)=>t+Number(s.amount),0);
+    const avg=sales.length?total/sales.length:0;
+    const sg=document.querySelector('#tab-reg .sgrid');
+    if(sg)sg.innerHTML=`
+      <div class="scard"><div class="sval">${sales.length}</div><div class="slbl">Ventas del mes</div></div>
+      <div class="scard"><div class="sval amt amt-lg">${fmtCur(total)}</div><div class="slbl">Total del mes</div></div>
+      <div class="scard"><div class="sval amt">${fmtCur(avg)}</div><div class="slbl">Promedio por venta</div></div>`;
+  };
+}
+
+function buildHist(){
+  const m=curMonth();
+  const sales=getMySales(CU).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!sales.length)return`<div class="empty"><div class="ico">📋</div><p>No hay ventas registradas aún.<br>¡Registra tu primera venta!</p></div>`;
+  const ms=sales.filter(s=>s.date.startsWith(m));
+  const total=ms.reduce((t,s)=>t+Number(s.amount),0);
+  return`
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div class="ctitle" style="margin:0">Mis Ventas</div>
+    <span class="amt" style="font-size:1rem">Total mes: ${fmtCur(total)}</span>
+  </div>
+  <div class="frow"><input type="month" id="histM" value="${m}" onchange="refreshHist()"></div>
+  <div class="twrap" id="histWrap">${buildHistTable(sales,m)}</div>
+</div>`;
+}
+
+function buildHistTable(sales,m){
+  const f=sales.filter(s=>s.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!f.length)return`<div class="empty"><p>Sin ventas para el mes seleccionado.</p></div>`;
+  const total=f.reduce((t,s)=>t+Number(s.amount),0);
+  return`<table><thead><tr><th>Fecha</th><th>Monto</th><th>Cliente</th><th>Zona</th><th>Acción</th></tr></thead>
+<tbody>${f.map(s=>`<tr>
+  <td>${fmtDate(s.date)}</td>
+  <td class="amt">${fmtCur(s.amount)}</td>
+  <td>${esc(s.client)}</td>
+  <td>${esc(s.zone)}</td>
+  <td><button class="btn btn-del" onclick="rmSale('${s.id}')">Eliminar</button></td>
+</tr>`).join('')}
+<tr style="background:rgba(0,229,255,.04)"><td><b>TOTAL</b></td><td class="amt"><b>${fmtCur(total)}</b></td><td colspan="3"></td></tr>
+</tbody></table>`;
+}
+
+function refreshHist(){
+  const m=$('histM')?.value||curMonth();
+  const w=$('histWrap');if(w)w.innerHTML=buildHistTable(getMySales(CU),m);
+}
+
+function rmSale(id){
+  if(!confirm('¿Eliminar esta venta? No se puede deshacer.'))return;
+  delSale(id);toast('Venta eliminada.','ok');refreshHist();
+  // refresh reg stats
+  const m=curMonth();const sales=getMonthSales(CU,m);
+  const total=sales.reduce((t,s)=>t+Number(s.amount),0);
+  const avg=sales.length?total/sales.length:0;
+  const sg=document.querySelector('#tab-reg .sgrid');
+  if(sg)sg.innerHTML=`
+    <div class="scard"><div class="sval">${sales.length}</div><div class="slbl">Ventas del mes</div></div>
+    <div class="scard"><div class="sval amt amt-lg">${fmtCur(total)}</div><div class="slbl">Total del mes</div></div>
+    <div class="scard"><div class="sval amt">${fmtCur(avg)}</div><div class="slbl">Promedio por venta</div></div>`;
+}
+
+function buildVerse(){
+  const v=getDailyVerse();
+  return`
+<div class="vcard">
+  <div class="vtag">Versículo del Día</div>
+  <div class="vtext">"${v.t}"</div>
+  <div class="vref">— ${v.r}</div>
+</div>
+<div class="card">
+  <div class="snake-wrap">
+    <div class="snake-msg">🎮 Juega mientras no vendes</div>
+    <canvas id="snakeCanvas" width="320" height="320"></canvas>
+    <div id="snakeScore">Score: 0 | Récord: <span id="snakeHi">0</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-out btn-sm" onclick="startSnake()">INICIAR / REINICIAR</button>
+      <button class="btn btn-out btn-sm" onclick="pauseSnake()">PAUSA</button>
+    </div>
+    <div class="dir-pad">
+      <div></div><button onclick="sDir('up')">▲</button><div></div>
+      <button onclick="sDir('left')">◄</button><button onclick="sDir('down')">▼</button><button onclick="sDir('right')">►</button>
+    </div>
+    <p style="color:var(--mut);font-size:.75rem;text-align:center">Flechas del teclado o WASD · Toca los botones en móvil</p>
+  </div>
+</div>`;
+}
+
+function buildAI(){
+  return`
+<div class="card">
+  <div class="ctitle">Asistente IA — Pedir Ayuda</div>
+  <div class="aichat">
+    <div class="chatmsgs" id="chatMsgs">
+      <div class="cmsg ai"><div class="mbubble">¡Hola! Soy tu asistente de ventas. ¿En qué puedo ayudarte hoy? Puedes preguntarme sobre estrategias de venta, cómo manejar objeciones, técnicas de cierre o cualquier otra duda.</div></div>
+    </div>
+    <div class="chat-row">
+      <div class="fg"><input type="text" id="chatIn" placeholder="Escribe tu pregunta aquí..." maxlength="500"></div>
+      <button class="btn btn-pri btn-sm" id="btnChat" onclick="sendAI()" style="width:auto;white-space:nowrap">Enviar</button>
+    </div>
+  </div>
+  <p class="note">El administrador (Leo) debe configurar la clave API desde el panel de Configuración para activar esta función.</p>
+</div>`;
+}
+
+function initAI(){
+  const inp=$('chatIn');
+  if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey)sendAI()});
+}
+
+function addMsg(role,html,id=''){
+  const m=$('chatMsgs');if(!m)return;
+  m.insertAdjacentHTML('beforeend',`<div class="cmsg ${role}"${id?` id="${id}"`:''}>
+    <div class="mbubble">${html}</div></div>`);
+  m.scrollTop=m.scrollHeight;
+}
+
+async function sendAI(){
+  const inp=$('chatIn');
+  const q=inp?.value?.trim();
+  if(!q)return;
+  const cfg=getSettings();
+  if(!cfg.apiKey){addMsg('ai','Para usar el asistente IA, Leo (admin) debe configurar la clave API de Claude en el panel de Configuración.');return}
+  inp.value='';
+  addMsg('user',esc(q));
+  const lid='ld-'+genId();
+  addMsg('ai','<span class="spin"></span> Pensando...',lid);
+  const btn=$('btnChat');if(btn)btn.disabled=true;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':cfg.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1024,system:'Eres un asistente de ventas experto y motivador para la empresa FLYVIEW23. Responde siempre en español, de forma concisa, práctica y amigable. Da consejos útiles sobre ventas, clientes, estrategias comerciales y motivación.',messages:[{role:'user',content:q}]})
+    });
+    const d=await r.json();
+    const el=document.getElementById(lid);
+    if(el){const b=el.querySelector('.mbubble');if(b)b.innerHTML=d.error?`Error: ${d.error.message}`:(d.content?.[0]?.text||'Sin respuesta')?.replace(/\n/g,'<br>')}
+  }catch(e){
+    const el=document.getElementById(lid);
+    if(el){const b=el.querySelector('.mbubble');if(b)b.textContent='Error de conexión. Verifica la clave API o tu conexión a internet.'}
+  }
+  if(btn)btn.disabled=false;
+  const m=$('chatMsgs');if(m)m.scrollTop=m.scrollHeight;
+}
+
+// ─── SNAKE GAME ───────────────────────────────────────────────
+let SS=null,SI=null,SP=false;
+
+function initSnake(){
+  const c=$('snakeCanvas');if(!c)return;
+  document.removeEventListener('keydown',snakeKey);
+  document.addEventListener('keydown',snakeKey);
+  const hi=LS.get('fv23_snake_hi',0);
+  const hEl=$('snakeHi');if(hEl)hEl.textContent=hi;
+  if(!SS){const ctx=c.getContext('2d');drawIdle(ctx)}
+}
+
+function drawIdle(ctx){
+  ctx.fillStyle='#001a1a';ctx.fillRect(0,0,320,320);
+  ctx.fillStyle='#00E5FF';ctx.font='bold 13px monospace';ctx.textAlign='center';
+  ctx.fillText('Presiona INICIAR para jugar',160,152);
+  ctx.fillStyle='#FFD700';ctx.font='11px monospace';
+  ctx.fillText('Flechas o WASD para mover',160,174);
+}
+
+function startSnake(){
+  clearInterval(SI);SP=false;
+  const G=16,cells=320/G;
+  SS={G,cells,snake:[{x:10,y:10},{x:9,y:10},{x:8,y:10}],dir:{x:1,y:0},nd:{x:1,y:0},food:rFood(cells),score:0,alive:true};
+  $('snakeScore').textContent='Score: 0 | Récord: '+LS.get('fv23_snake_hi',0);
+  SI=setInterval(snakeTick,115);
+}
+
+function pauseSnake(){
+  if(!SS)return;
+  if(SP){SP=false;SI=setInterval(snakeTick,115)}
+  else{SP=true;clearInterval(SI)}
+}
+
+function stopSnake(){clearInterval(SI);SI=null;SS=null;SP=false}
+
+function rFood(cells){return{x:Math.floor(Math.random()*cells),y:Math.floor(Math.random()*cells)}}
+
+function sDir(d){
+  if(!SS){startSnake();return}
+  const m={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[d];
+  if(m&&(SS.dir.x!=-m.x||SS.dir.y!=-m.y))SS.nd=m;
+}
+
+function snakeKey(e){
+  const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
+  if(k[e.key]&&SS){e.preventDefault();sDir(k[e.key])}
+}
+
+function snakeTick(){
+  const c=$('snakeCanvas');if(!c||!SS)return;
+  SS.dir=SS.nd;
+  const h={x:SS.snake[0].x+SS.dir.x,y:SS.snake[0].y+SS.dir.y};
+  if(h.x<0||h.x>=SS.cells||h.y<0||h.y>=SS.cells||SS.snake.some(p=>p.x===h.x&&p.y===h.y)){
+    gameOver(c);return;
+  }
+  SS.snake.unshift(h);
+  if(h.x===SS.food.x&&h.y===SS.food.y){
+    SS.score++;
+    const hi=LS.get('fv23_snake_hi',0);
+    if(SS.score>hi)LS.set('fv23_snake_hi',SS.score);
+    $('snakeScore').textContent=`Score: ${SS.score} | Récord: ${Math.max(SS.score,hi)}`;
+    SS.food=rFood(SS.cells);
+    while(SS.snake.some(p=>p.x===SS.food.x&&p.y===SS.food.y))SS.food=rFood(SS.cells);
+  }else{SS.snake.pop()}
+  drawSnake(c.getContext('2d'));
+}
+
+function gameOver(c){
+  clearInterval(SI);SI=null;
+  const ctx=c.getContext('2d'),hi=LS.get('fv23_snake_hi',0);
+  ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(0,0,320,320);
+  ctx.fillStyle='#ff4455';ctx.font='bold 22px monospace';ctx.textAlign='center';ctx.fillText('GAME OVER',160,140);
+  ctx.fillStyle='#00E5FF';ctx.font='14px monospace';ctx.fillText(`Score: ${SS.score}`,160,166);
+  ctx.fillStyle='#FFD700';ctx.fillText(`Récord: ${hi}`,160,188);
+  ctx.fillStyle='#aaa';ctx.font='11px monospace';ctx.fillText('Presiona INICIAR para jugar de nuevo',160,212);
+  SS=null;
+}
+
+function drawSnake(ctx){
+  const G=SS.G;
+  ctx.fillStyle='#001a1a';ctx.fillRect(0,0,320,320);
+  ctx.strokeStyle='rgba(0,229,255,.04)';ctx.lineWidth=.5;
+  for(let i=0;i<=320;i+=G){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(320,i);ctx.stroke()}
+  ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(SS.food.x*G+G/2,SS.food.y*G+G/2,G/2-1,0,Math.PI*2);ctx.fill();
+  SS.snake.forEach((p,i)=>{
+    const a=Math.max(.2,1-i*.015);
+    ctx.fillStyle=i===0?'#00E5FF':`rgba(0,${Math.max(100,200-i*3)},${Math.max(100,220-i*3)},${a})`;
+    ctx.fillRect(p.x*G+1,p.y*G+1,G-2,G-2);
+  });
+}
+
+// ─── ADMIN DASHBOARD ──────────────────────────────────────────
+const charts={bar:null,line:null};
+
+function renderAdmin(){
+  $('app').innerHTML=`
+<div class="hdr">
+  <div class="hdr-logo">FLYVIEW23</div>
+  <div class="hdr-right">
+    <span style="color:var(--gold);font-weight:700">Leo</span>
+    <span class="badge">Admin</span>
+    <button class="btn btn-out btn-sm" onclick="doLogout()">Salir</button>
+  </div>
+</div>
+<div class="tabs">
+  <button class="tbtn act" onclick="switchTab(this,'tab-allsales')">Todas las Ventas</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-charts')">Gráficos</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-ex')">Excelentes</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-cash')">Efectivo</button>
+  <button class="tbtn" onclick="switchTab(this,'tab-cfg')">Configuración</button>
+</div>
+<div id="tab-allsales" class="tcon act">${buildAllSales()}</div>
+<div id="tab-charts" class="tcon">${buildChartsHTML()}</div>
+<div id="tab-ex" class="tcon">${buildEx()}</div>
+<div id="tab-cash" class="tcon">${buildCash()}</div>
+<div id="tab-cfg" class="tcon">${buildCfg()}</div>`;
+  bindAllSalesFilters();bindExForm();bindCashForm();bindCfgForm();
+}
+
+function buildAllSales(){
+  const m=curMonth();
+  const all=getSales().sort((a,b)=>b.date.localeCompare(a.date));
+  const lT=all.filter(s=>s.seller==='luis'&&s.date.startsWith(m)).reduce((t,s)=>t+Number(s.amount),0);
+  const aT=all.filter(s=>s.seller==='adrian'&&s.date.startsWith(m)).reduce((t,s)=>t+Number(s.amount),0);
+  return`
+<div class="sgrid">
+  <div class="scard"><div class="sval">${all.length}</div><div class="slbl">Total ventas</div></div>
+  <div class="scard"><div class="sval amt">${fmtCur(lT)}</div><div class="slbl">${getName('luis')} (mes)</div></div>
+  <div class="scard"><div class="sval amt">${fmtCur(aT)}</div><div class="slbl">${getName('adrian')} (mes)</div></div>
+  <div class="scard"><div class="sval amt amt-lg">${fmtCur(lT+aT)}</div><div class="slbl">Total del mes</div></div>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div class="ctitle" style="margin:0">Todas las Ventas</div>
+    <button class="btn btn-gold btn-sm" onclick="exportXLS()">Exportar Excel</button>
+  </div>
+  <div class="frow" id="salesFilters">
+    <select id="fSeller" onchange="refreshAS()"><option value="">Todos los vendedores</option><option value="luis">${getName('luis')}</option><option value="adrian">${getName('adrian')}</option></select>
+    <input type="month" id="fMonth" value="${m}" onchange="refreshAS()">
+  </div>
+  <div class="twrap" id="asWrap">${buildASTable(all,'',m)}</div>
+</div>`;
+}
+
+function bindAllSalesFilters(){}
+
+function buildASTable(sales,seller,month){
+  let f=sales;
+  if(seller)f=f.filter(s=>s.seller===seller);
+  if(month)f=f.filter(s=>s.date.startsWith(month));
+  if(!f.length)return`<div class="empty"><p>Sin ventas para los filtros seleccionados.</p></div>`;
+  const total=f.reduce((t,s)=>t+Number(s.amount),0);
+  return`<table><thead><tr><th>Vendedor</th><th>Fecha</th><th>Monto</th><th>Cliente</th><th>Zona</th><th>Acción</th></tr></thead>
+<tbody>${f.map(s=>`<tr>
+  <td style="color:${s.seller==='luis'?'var(--pri)':'var(--gold)'};font-weight:700">${esc(getName(s.seller))}</td>
+  <td>${fmtDate(s.date)}</td><td class="amt">${fmtCur(s.amount)}</td>
+  <td>${esc(s.client)}</td><td>${esc(s.zone)}</td>
+  <td><button class="btn btn-del" onclick="adminRmSale('${s.id}')">Eliminar</button></td>
+</tr>`).join('')}
+<tr style="background:rgba(0,229,255,.04)"><td colspan="2"><b>TOTAL</b></td><td class="amt"><b>${fmtCur(total)}</b></td><td colspan="3"></td></tr>
+</tbody></table>`;
+}
+
+function refreshAS(){
+  const seller=$('fSeller')?.value||'';
+  const month=$('fMonth')?.value||curMonth();
+  const w=$('asWrap');if(w)w.innerHTML=buildASTable(getSales().sort((a,b)=>b.date.localeCompare(a.date)),seller,month);
+}
+
+function adminRmSale(id){
+  if(!confirm('¿Eliminar esta venta?'))return;
+  delSale(id);toast('Venta eliminada.','ok');refreshAS();
+}
+
+// ─── CHARTS ───────────────────────────────────────────────────
+function buildChartsHTML(){
+  return`<div class="cgrid">
+  <div class="ccard"><div class="ccardtitle">Ventas Totales por Vendedor (Mes Actual)</div><canvas id="barChart"></canvas></div>
+  <div class="ccard"><div class="ccardtitle">Tendencia Diaria del Mes Actual</div><canvas id="lineChart"></canvas></div>
+</div>`;
+}
+
+function renderCharts(){
+  const m=curMonth();
+  const sales=getSales().filter(s=>s.date.startsWith(m));
+  const ls=sales.filter(s=>s.seller==='luis');
+  const as=sales.filter(s=>s.seller==='adrian');
+  const lT=ls.reduce((t,s)=>t+Number(s.amount),0);
+  const aT=as.reduce((t,s)=>t+Number(s.amount),0);
+
+  const bEl=$('barChart');
+  if(bEl){
+    if(charts.bar)charts.bar.destroy();
+    charts.bar=new Chart(bEl,{type:'bar',data:{
+      labels:[getName('luis'),getName('adrian')],
+      datasets:[{label:'Total del mes',data:[lT,aT],backgroundColor:['rgba(0,229,255,.65)','rgba(255,215,0,.65)'],borderColor:['#00E5FF','#FFD700'],borderWidth:2,borderRadius:8}]
+    },options:{responsive:true,plugins:{legend:{labels:{color:'#aaa'}},tooltip:{callbacks:{label:c=>fmtCur(c.raw)}}},
+    scales:{y:{ticks:{color:'#666',callback:v=>'$'+v.toLocaleString()},grid:{color:'rgba(255,255,255,.05)'}},x:{ticks:{color:'#ccc'},grid:{display:false}}}}});
+  }
+
+  const days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+  const labels=[],dL=[],dA=[];
+  for(let i=1;i<=days;i++){
+    const dd=String(i).padStart(2,'0');
+    const date=`${m}-${dd}`;
+    labels.push(String(i));
+    dL.push(ls.filter(s=>s.date===date).reduce((t,s)=>t+Number(s.amount),0));
+    dA.push(as.filter(s=>s.date===date).reduce((t,s)=>t+Number(s.amount),0));
+  }
+
+  const lEl=$('lineChart');
+  if(lEl){
+    if(charts.line)charts.line.destroy();
+    charts.line=new Chart(lEl,{type:'line',data:{labels,datasets:[
+      {label:getName('luis'),data:dL,borderColor:'#00E5FF',backgroundColor:'rgba(0,229,255,.08)',fill:true,tension:.35,pointRadius:2},
+      {label:getName('adrian'),data:dA,borderColor:'#FFD700',backgroundColor:'rgba(255,215,0,.08)',fill:true,tension:.35,pointRadius:2}
+    ]},options:{responsive:true,plugins:{legend:{labels:{color:'#aaa'}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmtCur(c.raw)}`}}},
+    scales:{y:{ticks:{color:'#666',callback:v=>'$'+v.toLocaleString()},grid:{color:'rgba(255,255,255,.05)'}},x:{ticks:{color:'#666',maxTicksLimit:15},grid:{display:false}}}}});
+  }
+}
+
+// ─── EXCELENTES ───────────────────────────────────────────────
+function buildEx(){
+  const ex=getEx().sort((a,b)=>b.date.localeCompare(a.date));
+  return`
+<div class="card">
+  <div class="ctitle">Agregar Registro Excelente</div>
+  <div class="ingrid">
+    <div class="fg"><label>Fecha</label><input type="date" id="exDate" value="${today()}"></div>
+    <div class="fg"><label>Vendedor</label><select id="exSeller"><option value="${getName('luis')}">${getName('luis')}</option><option value="${getName('adrian')}">${getName('adrian')}</option></select></div>
+    <div class="fg"><label>Monto ($)</label><input type="number" id="exAmt" placeholder="0.00" min="0" step="0.01"></div>
+    <div class="fg"><label>Cliente</label><input type="text" id="exClient" placeholder="Nombre del cliente" maxlength="100"></div>
+    <div class="fg full"><label>Descripción</label><textarea id="exDesc" placeholder="¿Por qué fue una venta excelente? Describe los detalles..." rows="2"></textarea></div>
+  </div>
+  <button class="btn btn-pri" id="btnAddEx" style="margin-top:14px">AGREGAR EXCELENTE</button>
+</div>
+<div class="card">
+  <div class="ctitle">Tabla de Excelentes</div>
+  <div class="twrap" id="exWrap">${buildExTable(ex)}</div>
+</div>`;
+}
+
+function buildExTable(ex){
+  if(!ex.length)return`<div class="empty"><div class="ico">⭐</div><p>Sin registros excelentes aún.</p></div>`;
+  return`<table><thead><tr><th>Fecha</th><th>Vendedor</th><th>Monto</th><th>Cliente</th><th>Descripción</th><th>Acción</th></tr></thead>
+<tbody>${ex.map(e=>`<tr>
+  <td><input type="date" value="${e.date}" onchange="updEx('${e.id}','date',this.value)" style="width:130px"></td>
+  <td><input type="text" value="${esc(e.seller)}" onchange="updEx('${e.id}','seller',this.value)" style="width:90px"></td>
+  <td><input type="number" value="${e.amount}" onchange="updEx('${e.id}','amount',this.value)" class="amt" style="width:100px"></td>
+  <td><input type="text" value="${esc(e.client)}" onchange="updEx('${e.id}','client',this.value)" style="width:130px"></td>
+  <td><input type="text" value="${esc(e.description||'')}" onchange="updEx('${e.id}','description',this.value)" style="width:200px"></td>
+  <td><button class="btn btn-del" onclick="rmEx('${e.id}')">Eliminar</button></td>
+</tr>`).join('')}</tbody></table>`;
+}
+
+function bindExForm(){
+  const btn=$('btnAddEx');if(!btn)return;
+  btn.onclick=()=>{
+    const date=$('exDate').value;
+    const seller=$('exSeller').value;
+    const amount=parseFloat($('exAmt').value);
+    const client=$('exClient').value.trim();
+    const description=$('exDesc').value.trim();
+    if(!date||!seller){toast('Completa fecha y vendedor.','err');return}
+    if(!amount||amount<=0||isNaN(amount)){toast('Ingresa un monto válido.','err');return}
+    if(!client){toast('Ingresa el nombre del cliente.','err');return}
+    addEx({date,seller,amount,client,description});
+    toast('Registro excelente agregado!','ok');
+    $('exAmt').value='';$('exClient').value='';$('exDesc').value='';
+    const w=$('exWrap');if(w)w.innerHTML=buildExTable(getEx().sort((a,b)=>b.date.localeCompare(a.date)));
+  };
+}
+
+
+function rmEx(id){
+  if(!confirm('¿Eliminar este registro?'))return;
+  delEx(id);
+  const w=$('exWrap');if(w)w.innerHTML=buildExTable(getEx().sort((a,b)=>b.date.localeCompare(a.date)));
+  toast('Registro eliminado.','ok');
+}
+
+// ─── CASH MANAGER ─────────────────────────────────────────────
+function buildCash(){
+  const m=curMonth();
+  const cash=getCash().sort((a,b)=>b.date.localeCompare(a.date));
+  const mC=cash.filter(c=>c.date.startsWith(m));
+  const mT=mC.reduce((t,c)=>t+Number(c.amount),0);
+  return`
+<div class="sgrid">
+  <div class="scard"><div class="sval">${mC.length}</div><div class="slbl">Ingresos del mes</div></div>
+  <div class="scard"><div class="sval amt amt-lg">${fmtCur(mT)}</div><div class="slbl">Total efectivo del mes</div></div>
+  <div class="scard"><div class="sval">${getCash().length}</div><div class="slbl">Total registros</div></div>
+</div>
+<div class="card">
+  <div class="ctitle">Registrar Efectivo</div>
+  <div class="ingrid">
+    <div class="fg"><label>Fecha</label><input type="date" id="cDate" value="${today()}"></div>
+    <div class="fg"><label>Monto ($)</label><input type="number" id="cAmt" placeholder="0.00" min="0.01" step="0.01"></div>
+    <div class="fg full"><label>Descripción</label><input type="text" id="cDesc" placeholder="Descripción del ingreso (opcional)" maxlength="200"></div>
+  </div>
+  <button class="btn btn-pri" id="btnAddCash" style="margin-top:14px">REGISTRAR EFECTIVO</button>
+</div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div class="ctitle" style="margin:0">Historial de Efectivo</div>
+    <input type="month" id="cFMonth" value="${m}" onchange="refreshCash()">
+  </div>
+  <div class="twrap" id="cashWrap">${buildCashTable(cash,m)}</div>
+</div>`;
+}
+
+function buildCashTable(cash,m){
+  const f=cash.filter(c=>c.date.startsWith(m));
+  if(!f.length)return`<div class="empty"><p>Sin ingresos para el mes seleccionado.</p></div>`;
+  const total=f.reduce((t,c)=>t+Number(c.amount),0);
+  return`<table><thead><tr><th>Fecha</th><th>Monto</th><th>Descripción</th><th>Acción</th></tr></thead>
+<tbody>${f.map(c=>`<tr>
+  <td>${fmtDate(c.date)}</td><td class="amt">${fmtCur(c.amount)}</td>
+  <td>${esc(c.description||'—')}</td>
+  <td><button class="btn btn-del" onclick="rmCash('${c.id}')">Eliminar</button></td>
+</tr>`).join('')}
+<tr style="background:rgba(0,229,255,.04)"><td><b>TOTAL</b></td><td class="amt"><b>${fmtCur(total)}</b></td><td colspan="2"></td></tr>
+</tbody></table>`;
+}
+
+function bindCashForm(){
+  const btn=$('btnAddCash');if(!btn)return;
+  btn.onclick=()=>{
+    const date=$('cDate').value;
+    const amount=parseFloat($('cAmt').value);
+    const description=$('cDesc').value.trim();
+    if(!date){toast('Selecciona una fecha.','err');return}
+    if(!amount||amount<=0||isNaN(amount)){toast('Ingresa un monto válido.','err');return}
+    addCash({date,amount,description});
+    toast('Efectivo registrado!','ok');
+    $('cAmt').value='';$('cDesc').value='';
+    refreshCash();
+    // refresh stats
+    const m=curMonth();const mC=getCash().filter(c=>c.date.startsWith(m));
+    const mT=mC.reduce((t,c)=>t+Number(c.amount),0);
+    const sg=document.querySelector('#tab-cash .sgrid');
+    if(sg)sg.innerHTML=`
+      <div class="scard"><div class="sval">${mC.length}</div><div class="slbl">Ingresos del mes</div></div>
+      <div class="scard"><div class="sval amt amt-lg">${fmtCur(mT)}</div><div class="slbl">Total efectivo del mes</div></div>
+      <div class="scard"><div class="sval">${getCash().length}</div><div class="slbl">Total registros</div></div>`;
+  };
+}
+
+function refreshCash(){
+  const m=$('cFMonth')?.value||curMonth();
+  const w=$('cashWrap');if(w)w.innerHTML=buildCashTable(getCash().sort((a,b)=>b.date.localeCompare(a.date)),m);
+}
+
+function rmCash(id){
+  if(!confirm('¿Eliminar este registro?'))return;
+  delCash(id);refreshCash();toast('Registro eliminado.','ok');
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────
+function buildCfg(){
+  const cfg=getSettings();
+  const sales=getSales(),ex=getEx(),cash=getCash();
+  return`
+<div class="card">
+  <div class="ctitle">Clave API — Asistente IA</div>
+  <div class="fg">
+    <label>Clave API de Claude (Anthropic)</label>
+    <input type="password" id="cfgKey" value="${esc(cfg.apiKey)}" placeholder="sk-ant-api03-...">
+    <p class="note">La clave se guarda localmente en este dispositivo. Obtén tu clave en console.anthropic.com</p>
+  </div>
+  <button class="btn btn-pri" id="btnSaveCfg">GUARDAR CONFIGURACIÓN</button>
+</div>
+<div class="card">
+  <div class="ctitle">Resumen de Datos</div>
+  <div class="sgrid">
+    <div class="scard"><div class="sval">${sales.length}</div><div class="slbl">Ventas registradas</div></div>
+    <div class="scard"><div class="sval">${ex.length}</div><div class="slbl">Registros excelentes</div></div>
+    <div class="scard"><div class="sval">${cash.length}</div><div class="slbl">Ingresos de efectivo</div></div>
+  </div>
+  <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn btn-gold btn-sm" onclick="exportXLS()">Exportar todo a Excel</button>
+    <button class="btn btn-del" onclick="clearAll()">Limpiar todos los datos</button>
+  </div>
+</div>
+<div class="card">
+  <div class="ctitle">Credenciales de Acceso</div>
+  <table><thead><tr><th>Usuario</th><th>Contraseña</th><th>Rol</th></tr></thead>
+  <tbody>
+    <tr><td style="color:var(--pri);font-weight:700">luis</td><td style="font-family:monospace">Fly@Luis2024</td><td>Vendedor</td></tr>
+    <tr><td style="color:var(--gold);font-weight:700">adrian</td><td style="font-family:monospace">Adri@Ventas7</td><td>Vendedor</td></tr>
+    <tr><td style="color:var(--pri);font-weight:700">leo</td><td style="font-family:monospace">Leo#Admin2023</td><td>Admin</td></tr>
+  </tbody></table>
+  <p class="note" style="margin-top:10px">Comparte estas credenciales de forma segura con cada vendedor.</p>
+</div>`;
+}
+
+function bindCfgForm(){
+  const btn=$('btnSaveCfg');if(!btn)return;
+  btn.onclick=()=>{
+    const k=$('cfgKey').value.trim();
+    saveSettings({apiKey:k});
+    toast('Configuración guardada!','ok');
+  };
+}
+
+function clearAll(){
+  if(!confirm('¿Eliminar TODOS los datos? Esta acción no se puede deshacer.'))return;
+  if(!confirm('Confirma: se borrarán todas las ventas, efectivo y excelentes.'))return;
+  localStorage.removeItem('fv23_sales');
+  localStorage.removeItem('fv23_ex');
+  localStorage.removeItem('fv23_cash');
+  toast('Todos los datos eliminados.','ok');
+  $('tab-cfg').innerHTML=buildCfg();bindCfgForm();
+}
+
+// ─── EXCEL EXPORT ─────────────────────────────────────────────
+function exportXLS(){
+  if(typeof XLSX==='undefined'){toast('Librería Excel no cargada. Verifica tu conexión.','err');return}
+  const wb=XLSX.utils.book_new();
+  const m=curMonth();
+
+  const sales=getSales().sort((a,b)=>b.date.localeCompare(a.date));
+  const sData=[['Vendedor','Fecha','Monto','Cliente','Zona'],...sales.map(s=>[getName(s.seller),s.date,Number(s.amount),s.client,s.zone])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sData),'Ventas');
+
+  const cash=getCash().sort((a,b)=>b.date.localeCompare(a.date));
+  const cData=[['Fecha','Monto','Descripción'],...cash.map(c=>[c.date,Number(c.amount),c.description||''])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(cData),'Efectivo');
+
+  const ex=getEx().sort((a,b)=>b.date.localeCompare(a.date));
+  const eData=[['Fecha','Vendedor','Monto','Cliente','Descripción'],...ex.map(e=>[e.date,e.seller,Number(e.amount),e.client,e.description||''])];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(eData),'Excelentes');
+
+  XLSX.writeFile(wb,`FLYVIEW23_${m}.xlsx`);
+  toast('Archivo Excel exportado!','ok');
+}
+
+</script>
+</body>
+</html>
